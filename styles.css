@@ -464,3 +464,25 @@ textarea.fi{display:block;resize:vertical;min-height:112px;max-height:min(55vh,3
 .tc-translit,.tzi-translit{font-size:12px;color:var(--text3);line-height:1.5;overflow-wrap:anywhere;margin-top:2px}
 .tzi-translit{text-align:left}
 .tsb-current-translit{font-size:14px;color:var(--text3);text-align:center;line-height:1.5;margin:-2px 0 5px;overflow-wrap:anywhere}
+
+.tzi-actions{flex-direction:row;align-items:center}
+.tzi-actions .tsb-ctrl-btn{width:40px;height:40px;font-size:15px}
+.tzi-sequence-summary{font-size:12px;color:var(--text2);line-height:1.6;overflow-wrap:anywhere}
+.tsb-step-progress{font-size:12px;color:var(--accent-d);font-weight:600;margin-top:-18px;margin-bottom:18px;position:relative;z-index:1}
+.tsb-sequence-toggle{display:flex;align-items:flex-start;gap:10px;padding:13px;background:var(--accent-l);border:1px solid var(--g200);border-radius:12px;margin:8px 0 14px;cursor:pointer}
+.tsb-sequence-toggle input{width:18px;height:18px;accent-color:var(--accent);flex-shrink:0;margin-top:2px}
+.tsb-sequence-toggle span{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--text)}
+.tsb-sequence-toggle small{font-size:12px;color:var(--text3);font-weight:400}
+.tsb-sequence-note{font-size:12px;color:var(--text3);line-height:1.5;margin:0 0 10px}
+.tsb-sequence-step{padding:14px;margin-bottom:10px;background:var(--n50);border:1px solid var(--border);border-radius:12px}
+.tsb-sequence-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;color:var(--accent-d);font-size:13px}
+.tsb-sequence-step .fl{display:block;margin:8px 0 5px;font-size:10px}
+.tsb-remove-step{border:0;background:transparent;color:var(--red);font:inherit;font-size:12px;padding:6px 8px;cursor:pointer}
+.tsb-add-step,.tsb-restore-btn{width:100%;padding:11px 14px;border:1.5px dashed var(--g200);border-radius:11px;background:var(--surface);color:var(--accent-d);font:600 13px 'Outfit',sans-serif;cursor:pointer;margin-bottom:14px}
+.tsb-add-step:hover,.tsb-restore-btn:hover{background:var(--accent-l);border-color:var(--accent)}
+.tsb-restore-btn{border-style:solid;margin-top:-8px}
+.tsb-empty-hist{padding:20px;text-align:center;font-size:13px;color:var(--text4)}
+.tsb-step-actions{display:flex;align-items:center;gap:4px}
+.tsb-step-actions button{min-width:34px;height:34px;padding:0 7px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text2);font:600 13px 'Outfit',sans-serif;cursor:pointer}
+.tsb-step-actions button:disabled{opacity:.35;cursor:default}
+.tsb-step-actions .tsb-remove-step{border:0;background:transparent;color:var(--red);padding:0 5px}

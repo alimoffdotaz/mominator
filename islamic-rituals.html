@@ -176,6 +176,7 @@
     <div class="tsb-progress-text" id="tsb-progress-text">
       <span id="tsb-count-inline">0</span> / <span id="tsb-target-inline">33</span>
     </div>
+    <div class="tsb-step-progress" id="tsb-step-progress" hidden></div>
 
     <!-- Big tap button -->
     <div class="tsb-tap-wrap">
@@ -198,6 +199,7 @@
   <!-- Zikr list -->
   <div style="margin-bottom:10px;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text4)">Выберите зикр</div>
   <div class="tsb-zikr-list" id="tsb-zikr-list"></div>
+  <button class="tsb-restore-btn" id="tsb-restore-presets" hidden>↺ Восстановить готовые зикры</button>
 
   <!-- Add custom -->
   <button class="tsb-add-btn" id="tsb-add-btn">
@@ -215,28 +217,27 @@
 
 </div>
 
-<!-- Tasbih add-zikr modal -->
+<!-- Tasbih add/edit zikr modal -->
 <div class="backdrop" id="tsb-modal">
 <div class="modal" style="max-height:85vh;max-height:85dvh">
   <div class="modal-handle"></div>
   <div class="modal-head">
-    <div class="modal-title">Свой зикр</div>
+    <div class="modal-title" id="tsb-modal-title">Свой зикр</div>
     <button class="mclose" id="tsb-close-btn" aria-label="Закрыть окно">×</button>
   </div>
   <div class="mbody">
-    <div class="fg"><label class="fl">Название</label><input class="fi" id="tsb-f-name" placeholder="Например: ЛяилляхаИллаллах"></div>
-    <div class="fg"><label class="fl">Арабский текст</label><input class="fi" id="tsb-f-ar" placeholder="لَا إِلَٰهَ إِلَّا اللَّهُ" style="direction:rtl;font-family:'Amiri',serif;font-size:18px"></div>
-    <div class="fg"><label class="fl">Транслитерация латиницей</label><input class="fi" id="tsb-f-translit" placeholder="Заполнится автоматически; можно исправить"></div>
-    <div class="fg"><label class="fl">Перевод / Значение</label><textarea class="fi" id="tsb-f-meaning" rows="2" data-autogrow placeholder="Нет бога, кроме Аллаха"></textarea></div>
-    <div class="fg"><label class="fl">Цель (количество)</label>
-      <select class="fi" id="tsb-f-target">
-        <option value="7">7</option><option value="10">10</option>
-        <option value="11">11</option><option value="33" selected>33</option>
-        <option value="34">34</option><option value="40">40</option>
-        <option value="70">70</option><option value="99">99</option>
-        <option value="100">100</option><option value="313">313</option>
-        <option value="1000">1000</option>
-      </select>
+    <div class="fg"><label class="fl" for="tsb-f-name">Название</label><input class="fi" id="tsb-f-name" placeholder="Например: Тасбих после намаза"></div>
+    <div class="fg"><label class="fl" for="tsb-f-meaning">Значение / пояснение</label><textarea class="fi" id="tsb-f-meaning" rows="2" data-autogrow placeholder="Краткий перевод или пояснение"></textarea></div>
+    <div id="tsb-simple-fields">
+      <div class="fg"><label class="fl" for="tsb-f-ar">Арабский текст</label><input class="fi" id="tsb-f-ar" placeholder="لَا إِلَٰهَ إِلَّا اللَّهُ" style="direction:rtl;font-family:'Amiri',serif;font-size:18px"></div>
+      <div class="fg"><label class="fl" for="tsb-f-translit">Транслитерация</label><input class="fi" id="tsb-f-translit" placeholder="Автоматически; можно изменить"></div>
+      <div class="fg"><label class="fl" for="tsb-f-target">Повторений за цикл</label><input class="fi" id="tsb-f-target" type="number" min="1" step="1" value="33"></div>
+    </div>
+    <label class="tsb-sequence-toggle"><input type="checkbox" id="tsb-sequence-toggle"><span><b>Настроить последовательность</b><small>Добавьте шаги с отдельными фразами и числом повторений</small></span></label>
+    <div id="tsb-sequence-wrap" hidden>
+      <div class="tsb-sequence-note">Счётчик перейдёт к следующему шагу автоматически. Последний шаг завершит цикл.</div>
+      <div id="tsb-sequence-list"></div>
+      <button type="button" class="tsb-add-step" id="tsb-add-step">＋ Добавить шаг</button>
     </div>
   </div>
   <div class="mfoot">

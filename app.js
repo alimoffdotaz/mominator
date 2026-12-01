@@ -822,235 +822,208 @@ const scheduleNotifs = () => notifications.scheduleNotifs();
 // ── TASBIH ──
 // ═══════════════════════════════════════════════════
 const TSB_PRESETS = [
-  {id:'subhanallah',   ar:'سُبْحَانَ اللَّهِ',                                        name:'Субханаллах',        meaning:'Пречист Аллах',                                              target:33,  preset:true},
-  {id:'alhamdulillah', ar:'الْحَمْدُ لِلَّهِ',                                        name:'Альхамдулиллах',     meaning:'Хвала Аллаху',                                               target:33,  preset:true},
-  {id:'allahuakbar',   ar:'اللَّهُ أَكْبَرُ',                                          name:'Аллаху Акбар',       meaning:'Аллах Велик',                                                target:34,  preset:true},
-  {id:'tasbih_zahra',  ar:'اللَّهُ أَكْبَرُ ← الْحَمْدُ لِلَّهِ ← سُبْحَانَ اللَّهِ', name:'Тасбих Захры (с.а.)',meaning:'34× Аллаху Акбар → 33× Альхамдулиллах → 33× Субханаллах — шиитский порядок от Имама Садыка (а)', target:100, preset:true},
-  {id:'salawat',       ar:'اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَآلِ مُحَمَّدٍ',        name:'Салават',            meaning:'Господи, благослови Мухаммада ﷺ и род его',                  target:100, preset:true},
-  {id:'astaghfirullah',ar:'أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ',                  name:'Астагфируллах',      meaning:'Прошу прощения у Аллаха и каюсь Ему',                       target:100, preset:true},
-  {id:'hawqala',       ar:'لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ',                name:'Хавкала',            meaning:'Нет силы и мощи, кроме как у Аллаха',                       target:100, preset:true},
-  {id:'la_ilaha',      ar:'لَا إِلَٰهَ إِلَّا اللَّهُ',                               name:'ЛяилляхаИллаллах',   meaning:'Нет бога, кроме Аллаха',                                    target:100, preset:true},
-  {id:'salawat_ibrahim',ar:'اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَآلِ مُحَمَّدٍ كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ وَآلِ إِبْرَاهِيمَ', name:'Салават Ибрагима',meaning:'Полный салават на Мухаммада и род его как на Ибрагима и род его', target:100, preset:true},
-  {id:'ya_ali',        ar:'يَا عَلِيُّ يَا عَظِيمُ',                                  name:'Я Али Я Азым',       meaning:'О Али, о Великий — обращение к Имаму Али (а)',               target:40,  preset:true},
-  {id:'ya_fatima',     ar:'يَا فَاطِمَةُ الزَّهْرَاء',                                name:'Я Фатима Захра (с.а.)',meaning:'О Фатима Захра — обращение к госпоже Захре',               target:14,  preset:true},
-  {id:'bismillah',     ar:'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',                   name:'Бисмиллях',          meaning:'Во имя Аллаха Милостивого Милосердного',                    target:21,  preset:true},
-  {id:'ya_husayn',     ar:'يَا حُسَيْنُ يَا مَظْلُومُ',                               name:'Я Хусейн Я Мазлум',  meaning:'О Хусейн, о угнетённый — зикр скорби и тавассуля',          target:100, preset:true},
-  {id:'labayk_ya_husayn',ar:'لَبَّيْكَ يَا حُسَيْنُ',                                name:'Ляббейк Я Хусейн',   meaning:'Я здесь, о Хусейн — ответ на призыв Имама Хусейна (а)',     target:313, preset:true},
+  {id:'subhanallah',ar:'سُبْحَانَ اللَّهِ',name:'Субханаллах',meaning:'Пречист Аллах',transliteration:'Subḥānallāh',target:33,preset:true},
+  {id:'alhamdulillah',ar:'الْحَمْدُ لِلَّهِ',name:'Альхамдулиллах',meaning:'Хвала Аллаху',transliteration:'Al-ḥamdu lillāh',target:33,preset:true},
+  {id:'allahuakbar',ar:'اللَّهُ أَكْبَرُ',name:'Аллаху Акбар',meaning:'Аллах Велик',transliteration:'Allāhu akbar',target:34,preset:true},
+  {id:'tasbih_zahra',ar:'اللَّهُ أَكْبَرُ ← الْحَمْدُ لِلَّهِ ← سُبْحَانَ اللَّهِ',name:'Тасбих Захры (с.а.)',meaning:'34× Аллаху Акбар → 33× Альхамдулиллах → 33× Субханаллах — шиитский порядок от Имама Садыка (а)',transliteration:'Allāhu akbar → Al-ḥamdu lillāh → Subḥānallāh',target:100,preset:true,sequence:[
+    {label:'Аллаху Акбар',ar:'اللَّهُ أَكْبَرُ',transliteration:'Allāhu akbar',target:34},
+    {label:'Альхамдулиллах',ar:'الْحَمْدُ لِلَّهِ',transliteration:'Al-ḥamdu lillāh',target:33},
+    {label:'Субханаллах',ar:'سُبْحَانَ اللَّهِ',transliteration:'Subḥānallāh',target:33}
+  ]},
+  {id:'salawat',ar:'اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَآلِ مُحَمَّدٍ',name:'Салават',meaning:'Господи, благослови Мухаммада ﷺ и род его',transliteration:'Allāhumma ṣalli ʿalā Muḥammadin wa-āli Muḥammad',target:100,preset:true},
+  {id:'astaghfirullah',ar:'أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ',name:'Астагфируллах',meaning:'Прошу прощения у Аллаха и каюсь Ему',transliteration:'Astaghfirullāha wa-atūbu ilayh',target:100,preset:true},
+  {id:'hawqala',ar:'لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ',name:'Хавкала',meaning:'Нет силы и мощи, кроме как у Аллаха',transliteration:'Lā ḥawla wa-lā quwwata illā billāh',target:100,preset:true},
+  {id:'la_ilaha',ar:'لَا إِلَٰهَ إِلَّا اللَّهُ',name:'ЛяилляхаИллаллах',meaning:'Нет бога, кроме Аллаха',transliteration:'Lā ilāha illallāh',target:100,preset:true},
+  {id:'salawat_ibrahim',ar:'اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَآلِ مُحَمَّدٍ كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ وَآلِ إِبْرَاهِيمَ',name:'Салават Ибрагима',meaning:'Полный салават на Мухаммада и род его как на Ибрагима и род его',transliteration:'Allāhumma ṣalli ʿalā Muḥammadin wa-āli Muḥammad kamā ṣallayta ʿalā Ibrāhīma wa-āli Ibrāhīm',target:100,preset:true},
+  {id:'ya_ali',ar:'يَا عَلِيُّ يَا عَظِيمُ',name:'Я Али Я Азым',meaning:'О Али, о Великий — обращение к Имаму Али (а)',transliteration:'Yā ʿAliyyu yā ʿaẓīm',target:40,preset:true},
+  {id:'ya_fatima',ar:'يَا فَاطِمَةُ الزَّهْرَاء',name:'Я Фатима Захра (с.а.)',meaning:'О Фатима Захра — обращение к госпоже Захре',transliteration:'Yā Fāṭimatu z-Zahrāʾ',target:14,preset:true},
+  {id:'bismillah',ar:'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',name:'Бисмиллях',meaning:'Во имя Аллаха Милостивого Милосердного',transliteration:'Bismi llāhi r-raḥmāni r-raḥīm',target:21,preset:true},
+  {id:'ya_husayn',ar:'يَا حُسَيْنُ يَا مَظْلُومُ',name:'Я Хусейн Я Мазлум',meaning:'О Хусейн, о угнетённый — зикр скорби и тавассуля',transliteration:'Yā Ḥusaynu yā maẓlūm',target:100,preset:true},
+  {id:'labayk_ya_husayn',ar:'لَبَّيْكَ يَا حُسَيْنُ',name:'Ляббейк Я Хусейн',meaning:'Я здесь, о Хусейн — ответ на призыв Имама Хусейна (а)',transliteration:'Labbayka yā Ḥusayn',target:313,preset:true}
 ];
 
-let tsbState = storageGet(STORAGE_KEYS.tasbih, {
-  activeId: 'subhanallah',
-  count: 0,
-  cycles: 0,
-  history: [],         // [{id, ar, name, count, cycles, ts}]
-  customZikrs: [],
-  todayTotal: 0,
-  todayDate: '',
-});
-let tsbVibrating = false;
-
-function tsbAllZikrs(){ return [...TSB_PRESETS, ...(tsbState.customZikrs||[])]; }
-function tsbActive(){ return tsbAllZikrs().find(z=>z.id===tsbState.activeId)||TSB_PRESETS[0]; }
-
-function tsbSave(){
-  storageSet(STORAGE_KEYS.tasbih, tsbState);
-  syncToCloud('mz_tasbih', tsbState);
+const initialTsbState={activeId:'subhanallah',count:0,cycles:0,stepIndex:0,history:[],customZikrs:[],hiddenPresetIds:[],presetOverrides:{},todayTotal:0,todayDate:''};
+function normalizeTsbState(saved={}){
+  const state={...initialTsbState,...saved,history:Array.isArray(saved.history)?saved.history:[],customZikrs:Array.isArray(saved.customZikrs)?saved.customZikrs:[],hiddenPresetIds:Array.isArray(saved.hiddenPresetIds)?saved.hiddenPresetIds:[],presetOverrides:saved.presetOverrides&&typeof saved.presetOverrides==='object'?saved.presetOverrides:{}};
+  // Preserve an in-progress legacy 100-count Fatima tasbih when upgrading to its three stages.
+  if(saved.stepIndex==null&&saved.activeId==='tasbih_zahra'&&!state.presetOverrides.tasbih_zahra?.sequence){
+    const count=Math.max(0,parseInt(saved.count,10)||0);
+    state.stepIndex=count<34?0:count<67?1:2;
+    state.count=count<34?count:count<67?count-34:count-67;
+  }
+  state.stepIndex=Math.max(0,parseInt(state.stepIndex,10)||0);
+  return state;
 }
-
+let tsbState=normalizeTsbState(storageGet(STORAGE_KEYS.tasbih,{}));
+let tsbVibrating=false;
+let tsbEditingId=null;
+function tsbAllZikrs(){
+  const hidden=new Set(tsbState.hiddenPresetIds||[]);
+  const presets=TSB_PRESETS.filter(z=>!hidden.has(z.id)).map(z=>({...z,...(tsbState.presetOverrides||{})[z.id],id:z.id,preset:true}));
+  return [...presets,...(tsbState.customZikrs||[])];
+}
+function tsbActive(){return tsbAllZikrs().find(z=>z.id===tsbState.activeId)||tsbAllZikrs()[0]||TSB_PRESETS[0]}
+function tsbSteps(z){
+  const steps=Array.isArray(z.sequence)&&z.sequence.length?z.sequence:[{label:z.name,ar:z.ar,transliteration:z.transliteration,target:z.target}];
+  return steps.map(step=>({...step,target:Math.max(1,parseInt(step.target,10)||1)}));
+}
+function tsbTotalTarget(z){return tsbSteps(z).reduce((sum,step)=>sum+step.target,0)}
+function tsbCurrentStep(z){const steps=tsbSteps(z);const index=Math.min(Math.max(0,Number(tsbState.stepIndex)||0),steps.length-1);return{step:steps[index],index,steps}}
+function tsbSave(){storageSet(STORAGE_KEYS.tasbih,tsbState);syncToCloud('mz_tasbih',tsbState)}
+function tsbHistoryEntry(z){
+  const step=tsbCurrentStep(z).step;return{id:z.id,name:z.name,ar:z.ar||step.ar,transliteration:z.transliteration||step.transliteration,sequence:tsbSteps(z),totalTarget:tsbTotalTarget(z),stepIndex:tsbState.stepIndex||0,count:tsbState.count,cycles:tsbState.cycles,ts:new Date().toISOString()};
+}
 function tsbTap(){
-  const z = tsbActive();
+  const z=tsbActive();const {step,index,steps}=tsbCurrentStep(z);
   tsbState.count++;
-
-  // Today total
-  if(tsbState.todayDate !== ds()){ tsbState.todayDate = ds(); tsbState.todayTotal = 0; }
+  if(tsbState.todayDate!==ds()){tsbState.todayDate=ds();tsbState.todayTotal=0}
   tsbState.todayTotal++;
-
-  // Completed one cycle?
-  if(tsbState.count >= z.target){
-    tsbState.cycles++;
-    tsbState.count = 0;
-    tsbCompleteCycle(z);
+  if(tsbState.count>=step.target){
+    tsbState.count=0;
+    if(index<steps.length-1)tsbState.stepIndex=index+1;
+    else{tsbState.stepIndex=0;tsbState.cycles++;tsbCompleteCycle(z)}
   }
-
-  tsbSave();
-  tsbRenderCounter();
-  tsbBump();
-  tsbVibrateOnce();
+  tsbSave();tsbRenderCounter();tsbBump();tsbVibrateOnce();
 }
-
-function tsbBump(){
-  const el = document.getElementById('tsb-count');
-  if(!el) return;
-  el.classList.remove('bump');
-  void el.offsetWidth;
-  el.classList.add('bump');
-  setTimeout(()=>el.classList.remove('bump'), 120);
-}
-
-function tsbVibrateOnce(){
-  if(navigator.vibrate) navigator.vibrate(18);
-}
-
+function tsbBump(){const el=document.getElementById('tsb-count');if(!el)return;el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump');setTimeout(()=>el.classList.remove('bump'),120)}
+function tsbVibrateOnce(){if(navigator.vibrate)navigator.vibrate(18)}
 function tsbCompleteCycle(z){
-  // Flash button
-  const btn = document.getElementById('tsb-tap-btn');
-  if(btn){ btn.classList.add('complete'); setTimeout(()=>btn.classList.remove('complete'), 600); }
-  if(navigator.vibrate) navigator.vibrate([40, 30, 40]);
-  // Save to history
-  tsbState.history.unshift({ id:z.id, ar:z.ar, transliteration:z.transliteration||transliterateArabic(z.ar), name:z.name, cycles:tsbState.cycles, ts: new Date().toISOString() });
-  if(tsbState.history.length > 50) tsbState.history = tsbState.history.slice(0, 50);
+  const btn=document.getElementById('tsb-tap-btn');if(btn){btn.classList.add('complete');setTimeout(()=>btn.classList.remove('complete'),600)}
+  if(navigator.vibrate)navigator.vibrate([40,30,40]);
+  tsbState.history.unshift(tsbHistoryEntry(z));if(tsbState.history.length>50)tsbState.history=tsbState.history.slice(0,50);
 }
-
 function tsbReset(){
-  if(tsbState.count === 0 && tsbState.cycles === 0) return;
-  // Save current session to history before reset
-  const z = tsbActive();
-  if(tsbState.count > 0 || tsbState.cycles > 0){
-    tsbState.history.unshift({ id:z.id, ar:z.ar, transliteration:z.transliteration||transliterateArabic(z.ar), name:z.name, count:tsbState.count, cycles:tsbState.cycles, ts: new Date().toISOString() });
-    if(tsbState.history.length > 50) tsbState.history = tsbState.history.slice(0, 50);
-  }
-  tsbState.count = 0;
-  tsbState.cycles = 0;
-  tsbSave();
-  tsbRenderCounter();
-  tsbRenderHistory();
+  if(!tsbState.count&&!tsbState.cycles&&!tsbState.stepIndex)return;
+  tsbState.history.unshift(tsbHistoryEntry(tsbActive()));if(tsbState.history.length>50)tsbState.history=tsbState.history.slice(0,50);
+  tsbState.count=0;tsbState.cycles=0;tsbState.stepIndex=0;tsbSave();tsbRenderCounter();tsbRenderHistory();
 }
-
 function tsbUndo(){
-  if(tsbState.count > 0){ tsbState.count--; }
-  else if(tsbState.cycles > 0){ tsbState.cycles--; tsbState.count = tsbActive().target - 1; }
-  tsbSave(); tsbRenderCounter();
+  const {index,steps}=tsbCurrentStep(tsbActive());
+  if(tsbState.count>0)tsbState.count--;
+  else if(index>0){tsbState.stepIndex=index-1;tsbState.count=steps[index-1].target-1}
+  else if(tsbState.cycles>0){tsbState.cycles--;tsbState.stepIndex=steps.length-1;tsbState.count=steps.at(-1).target-1}
+  tsbSave();tsbRenderCounter();
 }
-
 function tsbSelect(id){
-  // Save current to history
-  const z = tsbActive();
-  if(tsbState.count > 0 || tsbState.cycles > 0){
-    tsbState.history.unshift({ id:z.id, ar:z.ar, transliteration:z.transliteration||transliterateArabic(z.ar), name:z.name, count:tsbState.count, cycles:tsbState.cycles, ts: new Date().toISOString() });
-  }
-  tsbState.activeId = id;
-  tsbState.count = 0;
-  tsbState.cycles = 0;
-  tsbSave();
-  tsbRenderAll();
+  const z=tsbActive();if(tsbState.count||tsbState.cycles||tsbState.stepIndex){tsbState.history.unshift(tsbHistoryEntry(z));if(tsbState.history.length>50)tsbState.history=tsbState.history.slice(0,50)}
+  tsbState.activeId=id;tsbState.count=0;tsbState.cycles=0;tsbState.stepIndex=0;tsbSave();tsbRenderAll();
 }
-
 function tsbRenderCounter(){
-  const z = tsbActive();
-  const el_count = document.getElementById('tsb-count');
-  const el_ci = document.getElementById('tsb-count-inline');
-  const el_ti = document.getElementById('tsb-target-inline');
-  const el_cycles = document.getElementById('tsb-cycles');
-  const el_ar = document.getElementById('tsb-current-ar');
-  const el_name = document.getElementById('tsb-current-name');
-  if(!el_count) return;
-
-  el_count.textContent = tsbState.count;
-  if(el_ci) el_ci.textContent = tsbState.count;
-  if(el_ti) el_ti.textContent = z.target;
-  if(el_cycles) el_cycles.textContent = tsbState.cycles;
-  if(el_ar) el_ar.textContent = z.ar;
-  const el_translit=document.getElementById('tsb-current-translit');
-  if(el_translit)el_translit.textContent=transliterationFor(z.ar,z.transliteration);
-  if(el_name) el_name.textContent = z.name + (z.meaning ? ' — ' + z.meaning : '');
-
-  // Ring progress
-  const ring = document.getElementById('tsb-ring-fill');
-  if(ring){
-    const circ = 534; // 2π × 85
-    const pct = z.target > 0 ? tsbState.count / z.target : 0;
-    ring.style.strokeDashoffset = circ - circ * Math.min(pct, 1);
-    ring.style.stroke = pct >= 1 ? 'var(--g600)' : 'var(--accent)';
-  }
-
-  // Today total
-  const todayEl = document.getElementById('tsb-today-total');
-  const todayWrap = document.getElementById('tsb-today-total-wrap');
-  if(todayEl){ todayEl.textContent = tsbState.todayTotal || 0; }
-  if(todayWrap){ todayWrap.style.display = (tsbState.todayTotal>0)?'block':'none'; }
+  const z=tsbActive();const {step,index,steps}=tsbCurrentStep(z);
+  const elCount=document.getElementById('tsb-count');if(!elCount)return;
+  document.getElementById('tsb-count-inline').textContent=tsbState.count;
+  document.getElementById('tsb-target-inline').textContent=step.target;
+  document.getElementById('tsb-cycles').textContent=tsbState.cycles;
+  document.getElementById('tsb-current-ar').textContent=step.ar||z.ar||'';
+  document.getElementById('tsb-current-translit').textContent=transliterationFor(step.ar||z.ar,step.transliteration||z.transliteration);
+  document.getElementById('tsb-current-name').textContent=(step.label||z.name)+(z.meaning?` — ${z.meaning}`:'');
+  const stepInfo=document.getElementById('tsb-step-progress');
+  if(stepInfo){stepInfo.textContent=Array.isArray(z.sequence)&&z.sequence.length?`Шаг ${index+1} из ${steps.length} · всего ${tsbTotalTarget(z)} повторений`:'';stepInfo.hidden=!(Array.isArray(z.sequence)&&z.sequence.length)}
+  const ring=document.getElementById('tsb-ring-fill');if(ring){const pct=step.target>0?tsbState.count/step.target:0;ring.style.strokeDashoffset=534-534*Math.min(pct,1);ring.style.stroke=pct>=1?'var(--g600)':'var(--accent)'}
+  const todayEl=document.getElementById('tsb-today-total'),todayWrap=document.getElementById('tsb-today-total-wrap');
+  if(todayEl)todayEl.textContent=tsbState.todayTotal||0;if(todayWrap)todayWrap.style.display=tsbState.todayTotal>0?'block':'none';
 }
-
+function tsbEsc(value=''){return String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
 function tsbRenderZikrList(){
-  const el = document.getElementById('tsb-zikr-list');
-  if(!el) return;
-  const all = tsbAllZikrs();
-  el.innerHTML = all.map(z => `
-    <div class="tsb-zikr-item ${z.id===tsbState.activeId?'active-zikr':''}" data-action="tsb-select" data-id="${z.id}">
-      <div class="tzi-head">
-        <div class="tzi-name">${z.name}</div>
-        <div class="tzi-actions">
-          <div class="tzi-target">×${z.target}</div>
-          ${!z.preset ? `<button class="tsb-ctrl-btn danger" style="width:26px;height:26px;font-size:12px" data-action="tsb-delete-custom" data-id="${z.id}">🗑</button>` : ''}
-        </div>
-      </div>
-      <div class="tzi-ar">${z.ar}</div>
-      <div class="tzi-translit">${transliterationFor(z.ar,z.transliteration)}</div>
-      ${z.meaning ? `<div class="tzi-meaning">${z.meaning}</div>` : ''}
-    </div>`).join('');
+  const el=document.getElementById('tsb-zikr-list');if(!el)return;
+  const all=tsbAllZikrs();
+  if(!all.length){el.innerHTML='<div class="tsb-empty-hist">Список пуст. Восстановите готовые зикры или добавьте свой.</div>';return}
+  el.innerHTML=all.map(z=>{
+    const seq=Array.isArray(z.sequence)&&z.sequence.length;
+    return`<div class="tsb-zikr-item ${z.id===tsbState.activeId?'active-zikr':''}" data-action="tsb-select" data-id="${tsbEsc(z.id)}">
+      <div class="tzi-head"><div class="tzi-name">${tsbEsc(z.name)}</div><div class="tzi-actions">
+        <div class="tzi-target">${seq?`${z.sequence.length} шага · ${tsbTotalTarget(z)}`:`×${z.target}`}</div>
+        <button class="tsb-ctrl-btn" data-action="tsb-edit" data-id="${tsbEsc(z.id)}" aria-label="Редактировать ${tsbEsc(z.name)}" title="Редактировать">✏️</button>
+        <button class="tsb-ctrl-btn danger" data-action="tsb-delete-custom" data-id="${tsbEsc(z.id)}" aria-label="${z.preset?'Скрыть':'Удалить'} ${tsbEsc(z.name)}" title="${z.preset?'Убрать из списка':'Удалить'}">🗑</button>
+      </div></div>
+      ${z.ar?`<div class="tzi-ar">${tsbEsc(z.ar)}</div>`:''}
+      ${(z.ar||z.transliteration)?`<div class="tzi-translit">${tsbEsc(transliterationFor(z.ar,z.transliteration))}</div>`:''}
+      ${seq?`<div class="tzi-sequence-summary">${z.sequence.map(step=>`${tsbEsc(step.label||step.transliteration||step.ar||'Шаг')} · ${step.target}`).join('　›　')}</div>`:''}
+      ${z.meaning?`<div class="tzi-meaning">${tsbEsc(z.meaning)}</div>`:''}
+    </div>`
+  }).join('');
+  const restore=document.getElementById('tsb-restore-presets');
+  if(restore)restore.hidden=!(tsbState.hiddenPresetIds?.length||Object.keys(tsbState.presetOverrides||{}).length);
 }
-
 function tsbRenderHistory(){
-  const el = document.getElementById('tsb-history-list');
-  if(!el) return;
-  const hist = tsbState.history || [];
-  if(!hist.length){ el.innerHTML = '<div class="tsb-empty-hist">История пуста — начните считать зикр</div>'; return; }
-  el.innerHTML = hist.slice(0, 20).map(h => {
-    const d = new Date(h.ts);
-    const timeStr = d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
-    const dateStr = d.toLocaleDateString('ru-RU',{day:'numeric',month:'short'});
-    const totalCount = (h.cycles||0) * (tsbAllZikrs().find(z=>z.id===h.id)?.target||33) + (h.count||0);
-    return `<div class="tsb-session-row">
-      <div style="flex:1;min-width:0">
-        <div class="tsr-zikr">${h.name}</div>
-        <div class="tsr-zikr-ar">${h.ar}</div>
-        <div class="tzi-translit">${transliterationFor(h.ar,h.transliteration)}</div>
-      </div>
-      <div style="text-align:right;flex-shrink:0">
-        <div class="tsr-count">${totalCount > 0 ? totalCount : (h.cycles||0)+'×'}</div>
-        <div class="tsr-time">${dateStr} ${timeStr}</div>
-      </div>
-    </div>`;
+  const el=document.getElementById('tsb-history-list');if(!el)return;const hist=tsbState.history||[];
+  if(!hist.length){el.innerHTML='<div class="tsb-empty-hist">История пуста — начните считать зикр</div>';return}
+  el.innerHTML=hist.slice(0,20).map(h=>{
+    const d=new Date(h.ts),timeStr=d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}),dateStr=d.toLocaleDateString('ru-RU',{day:'numeric',month:'short'});
+    const targets=h.sequence?.length?h.sequence.map(step=>+step.target||1):[h.totalTarget||tsbAllZikrs().find(z=>z.id===h.id)?.target||33];
+    const totalTarget=h.totalTarget||targets.reduce((a,b)=>a+b,0),prior=targets.slice(0,h.stepIndex||0).reduce((a,b)=>a+b,0),totalCount=(h.cycles||0)*totalTarget+prior+(h.count||0);
+    return`<div class="tsb-session-row"><div style="flex:1;min-width:0"><div class="tsr-zikr">${tsbEsc(h.name)}</div>${h.ar?`<div class="tsr-zikr-ar">${tsbEsc(h.ar)}</div>`:''}<div class="tzi-translit">${tsbEsc(transliterationFor(h.ar,h.transliteration))}</div></div><div style="text-align:right;flex-shrink:0"><div class="tsr-count">${totalCount>0?totalCount:`${h.cycles||0}×`}</div><div class="tsr-time">${dateStr} ${timeStr}</div></div></div>`
   }).join('');
 }
-
-function tsbRenderAll(){
-  tsbRenderCounter();
-  tsbRenderZikrList();
-  tsbRenderHistory();
+function tsbRenderAll(){tsbRenderCounter();tsbRenderZikrList();tsbRenderHistory()}
+function tsbOpenAddModal(){
+  tsbEditingId=null;document.getElementById('tsb-modal-title').textContent='Свой зикр';document.getElementById('tsb-save-btn').textContent='Добавить';
+  ['tsb-f-name','tsb-f-ar','tsb-f-translit','tsb-f-meaning'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('tsb-f-target').value='33';document.getElementById('tsb-sequence-toggle').checked=false;document.getElementById('tsb-sequence-wrap').hidden=true;document.getElementById('tsb-simple-fields').hidden=false;tsbRenderSequenceSteps([]);document.getElementById('tsb-modal').classList.add('open');
 }
-
-function tsbOpenAddModal(){ document.getElementById('tsb-modal').classList.add('open'); }
-function tsbCloseModal(){ document.getElementById('tsb-modal').classList.remove('open'); }
-
+function tsbOpenEditModal(id){
+  const z=tsbAllZikrs().find(item=>item.id===id);if(!z)return;tsbEditingId=id;
+  document.getElementById('tsb-modal-title').textContent=z.preset?'Изменить готовый зикр':'Изменить свой зикр';document.getElementById('tsb-save-btn').textContent='Сохранить';
+  document.getElementById('tsb-f-name').value=z.name||'';document.getElementById('tsb-f-ar').value=z.ar||'';document.getElementById('tsb-f-translit').value=z.transliteration||'';document.getElementById('tsb-f-meaning').value=z.meaning||'';
+  const sequence=Array.isArray(z.sequence)&&z.sequence.length>0;document.getElementById('tsb-sequence-toggle').checked=sequence;document.getElementById('tsb-sequence-wrap').hidden=!sequence;document.getElementById('tsb-simple-fields').hidden=sequence;document.getElementById('tsb-f-target').value=String(z.target||33);
+  tsbRenderSequenceSteps(sequence?z.sequence:[]);document.getElementById('tsb-modal').classList.add('open');
+}
+function tsbCloseModal(){document.getElementById('tsb-modal').classList.remove('open')}
+function tsbRenderSequenceSteps(steps){
+  const list=document.getElementById('tsb-sequence-list');if(!list)return;
+  list.innerHTML=(steps||[]).map((step,index)=>`<section class="tsb-sequence-step" data-index="${index}">
+    <div class="tsb-sequence-head"><strong>Шаг ${index+1}</strong><div class="tsb-step-actions"><button type="button" data-action="tsb-move-step" data-id="${index}" data-value="-1" aria-label="Переместить шаг вверх" ${index===0?'disabled':''}>↑</button><button type="button" data-action="tsb-move-step" data-id="${index}" data-value="1" aria-label="Переместить шаг вниз" ${index===steps.length-1?'disabled':''}>↓</button><button type="button" class="tsb-remove-step" data-action="tsb-remove-step" data-id="${index}">Убрать</button></div></div>
+    <label class="fl">Фраза шага</label><input class="fi" data-seq-field="label" value="${tsbEsc(step.label||'')}" placeholder="Например: Аллаху Акбар">
+    <label class="fl">Арабский текст</label><input class="fi" data-seq-field="ar" value="${tsbEsc(step.ar||'')}" dir="rtl" style="font-family:'Amiri',serif;font-size:18px" placeholder="اختياري">
+    <label class="fl">Транслитерация</label><input class="fi" data-seq-field="transliteration" value="${tsbEsc(step.transliteration||'')}" placeholder="Можно заполнить вручную">
+    <label class="fl">Количество повторений</label><input class="fi" data-seq-field="target" type="number" min="1" step="1" value="${Math.max(1,parseInt(step.target,10)||33)}">
+  </section>`).join('');
+}
+function tsbReadSequenceRows(){
+  return[...document.querySelectorAll('.tsb-sequence-step')].map(row=>({label:row.querySelector('[data-seq-field="label"]').value,ar:row.querySelector('[data-seq-field="ar"]').value,transliteration:row.querySelector('[data-seq-field="transliteration"]').value,target:row.querySelector('[data-seq-field="target"]').value}));
+}
+function tsbAddSequenceStep(){const steps=tsbReadSequenceRows();steps.push({label:'',ar:'',transliteration:'',target:33});tsbRenderSequenceSteps(steps)}
+function tsbRemoveSequenceStep(index){const steps=tsbReadSequenceRows();steps.splice(index,1);tsbRenderSequenceSteps(steps)}
+function tsbMoveSequenceStep(index,direction){const steps=tsbReadSequenceRows(),next=index+direction;if(next<0||next>=steps.length)return;[steps[index],steps[next]]=[steps[next],steps[index]];tsbRenderSequenceSteps(steps)}
+function tsbToggleSequence(){
+  const enabled=document.getElementById('tsb-sequence-toggle').checked,wrap=document.getElementById('tsb-sequence-wrap');
+  if(enabled&&!document.querySelector('.tsb-sequence-step'))tsbRenderSequenceSteps([{label:document.getElementById('tsb-f-name').value,ar:document.getElementById('tsb-f-ar').value,transliteration:document.getElementById('tsb-f-translit').value,target:document.getElementById('tsb-f-target').value}]);
+  wrap.hidden=!enabled;document.getElementById('tsb-simple-fields').hidden=enabled;
+}
 function tsbSaveCustom(){
-  const name = document.getElementById('tsb-f-name').value.trim();
-  const ar = document.getElementById('tsb-f-ar').value.trim();
-  const meaning = document.getElementById('tsb-f-meaning').value.trim();
-  const transliteration=document.getElementById('tsb-f-translit').value.trim()||transliterateArabic(ar);
-  const target = parseInt(document.getElementById('tsb-f-target').value) || 33;
-  if(!name){ document.getElementById('tsb-f-name').focus(); return; }
-  const id = 'custom_' + Date.now();
-  if(!tsbState.customZikrs) tsbState.customZikrs = [];
-  tsbState.customZikrs.push({id, ar, transliteration, name, meaning, target, preset:false});
-  tsbSave();
-  tsbCloseModal();
-  ['tsb-f-name','tsb-f-ar','tsb-f-translit','tsb-f-meaning'].forEach(i=>document.getElementById(i).value='');
-  document.getElementById('tsb-f-translit').dataset.manual='';
-  autoGrowTextareas();
-  tsbRenderZikrList();
+  const name=document.getElementById('tsb-f-name').value.trim();if(!name){document.getElementById('tsb-f-name').focus();return}
+  const meaning=document.getElementById('tsb-f-meaning').value.trim(),isSequence=document.getElementById('tsb-sequence-toggle').checked;
+  let sequence=null,target=parseInt(document.getElementById('tsb-f-target').value,10)||0;
+  if(!isSequence&&target<1){document.getElementById('tsb-f-target').focus();return}
+  if(isSequence){
+    sequence=[...document.querySelectorAll('.tsb-sequence-step')].map(row=>({label:row.querySelector('[data-seq-field="label"]').value.trim(),ar:row.querySelector('[data-seq-field="ar"]').value.trim(),transliteration:row.querySelector('[data-seq-field="transliteration"]').value.trim()||transliterateArabic(row.querySelector('[data-seq-field="ar"]').value),target:parseInt(row.querySelector('[data-seq-field="target"]').value,10)||0}));
+    if(!sequence.length||sequence.some(step=>step.target<1)){document.querySelector('.tsb-sequence-step [data-seq-field="target"]')?.focus();return}
+    target=sequence.reduce((sum,step)=>sum+step.target,0);
+  }
+  const ar=isSequence?'':document.getElementById('tsb-f-ar').value.trim();
+  const data={name,ar,transliteration:isSequence?'':document.getElementById('tsb-f-translit').value.trim()||transliterateArabic(ar),meaning,target,sequence:isSequence?sequence:null};
+  let id=tsbEditingId;
+  if(id&&TSB_PRESETS.some(z=>z.id===id)){
+    tsbState.presetOverrides={...(tsbState.presetOverrides||{}),[id]:data};tsbState.hiddenPresetIds=(tsbState.hiddenPresetIds||[]).filter(x=>x!==id);
+  }else if(id){tsbState.customZikrs=(tsbState.customZikrs||[]).map(z=>z.id===id?{...z,...data}:z)}
+  else{id=`custom_${Date.now()}`;tsbState.customZikrs.push({id,...data,preset:false})}
+  tsbState.activeId=id;tsbState.count=0;tsbState.cycles=0;tsbState.stepIndex=0;tsbEditingId=null;tsbSave();tsbCloseModal();tsbRenderAll();
 }
-
 function tsbDeleteCustom(id){
-  if(!confirm('Удалить этот зикр?')) return;
-  tsbState.customZikrs = (tsbState.customZikrs||[]).filter(z=>z.id!==id);
-  if(tsbState.activeId === id){ tsbState.activeId = 'subhanallah'; tsbState.count=0; tsbState.cycles=0; }
-  tsbSave(); tsbRenderAll();
+  const z=tsbAllZikrs().find(item=>item.id===id);if(!z)return;
+  if(z.preset&&tsbAllZikrs().length===1){alert('Оставьте хотя бы один зикр в списке или сначала добавьте свой.');return}
+  if(!confirm(z.preset?'Убрать готовый зикр из списка? Его можно будет восстановить.':'Удалить свой зикр?'))return;
+  if(z.preset)tsbState.hiddenPresetIds=[...new Set([...(tsbState.hiddenPresetIds||[]),id])];
+  else tsbState.customZikrs=(tsbState.customZikrs||[]).filter(item=>item.id!==id);
+  if(tsbState.activeId===id){tsbState.activeId=tsbAllZikrs()[0]?.id||TSB_PRESETS.find(item=>item.id!==id)?.id||'';tsbState.count=0;tsbState.cycles=0;tsbState.stepIndex=0}
+  tsbSave();tsbRenderAll();
 }
-
-function tsbClearHistory(){
-  if(!confirm('Очистить историю сессий?')) return;
-  tsbState.history = []; tsbSave(); tsbRenderHistory();
+function tsbRestorePresets(){
+  if(!confirm('Восстановить все готовые зикры и исходные настройки?'))return;
+  tsbState.hiddenPresetIds=[];tsbState.presetOverrides={};if(!tsbAllZikrs().some(z=>z.id===tsbState.activeId))tsbState.activeId=TSB_PRESETS[0].id;
+  tsbState.count=0;tsbState.cycles=0;tsbState.stepIndex=0;tsbSave();tsbRenderAll();
 }
+function tsbClearHistory(){if(!confirm('Очистить историю сессий?'))return;tsbState.history=[];tsbSave();tsbRenderHistory()}
 
 // ── Pages ─────────────────────────────────────────
 function showPage(name,tabEl){
@@ -1146,7 +1119,7 @@ async function cloudSync(){
     if(cloudTasks && JSON.stringify(cloudTasks)!==JSON.stringify(tasks)){ tasks=cloudTasks; storageSet(STORAGE_KEYS.tasks, tasks); changed=true; }
     if(cloudComp  && JSON.stringify(cloudComp) !==JSON.stringify(completions)){ completions=cloudComp; storageSet(STORAGE_KEYS.completions, completions); changed=true; }
     if(cloudCfg   && JSON.stringify(cloudCfg)  !==JSON.stringify(settings)){ settings=cloudCfg; storageSet(STORAGE_KEYS.settings, settings); changed=true; }
-    if(cloudTsb   && JSON.stringify(cloudTsb)  !==JSON.stringify(tsbState)){ tsbState=cloudTsb; storageSet(STORAGE_KEYS.tasbih, tsbState); changed=true; }
+    if(cloudTsb   && JSON.stringify(cloudTsb)  !==JSON.stringify(tsbState)){ tsbState=normalizeTsbState(cloudTsb); storageSet(STORAGE_KEYS.tasbih, tsbState); changed=true; }
     if(changed){ renderAll(); scheduleNotifs(); }
     if(!cloudTasks){ syncToCloud('mz_tasks',tasks); }
     if(!cloudComp) { syncToCloud('mz_completions',completions); }
@@ -1213,6 +1186,15 @@ function bindStaticEvents(){
   document.getElementById('tsb-close-btn')?.addEventListener('click',tsbCloseModal);
   document.getElementById('tsb-cancel-btn')?.addEventListener('click',tsbCloseModal);
   document.getElementById('tsb-save-btn')?.addEventListener('click',tsbSaveCustom);
+  document.getElementById('tsb-restore-presets')?.addEventListener('click',tsbRestorePresets);
+  document.getElementById('tsb-sequence-toggle')?.addEventListener('change',tsbToggleSequence);
+  document.getElementById('tsb-add-step')?.addEventListener('click',tsbAddSequenceStep);
+  document.getElementById('tsb-sequence-list')?.addEventListener('input',(event)=>{
+    const row=event.target.closest('.tsb-sequence-step');if(!row)return;
+    const latin=row.querySelector('[data-seq-field="transliteration"]');
+    if(event.target.matches('[data-seq-field="ar"]')&&!latin.dataset.manual)latin.value=transliterateArabic(event.target.value);
+    if(event.target.matches('[data-seq-field="transliteration"]'))latin.dataset.manual=latin.value.trim()?'true':'';
+  });
   document.getElementById('tsb-modal')?.addEventListener('click',(event)=>{ if(event.target===event.currentTarget) tsbCloseModal(); });
 
   document.getElementById('qibla-calc-btn')?.addEventListener('click',calcQibla);
@@ -1276,6 +1258,9 @@ function bindStaticEvents(){
     if (action === 'toggle-purpose') { togglePurpose(actionEl); return; }
     if (action === 'tsb-select' && id) { tsbSelect(id); return; }
     if (action === 'tsb-delete-custom' && id) { tsbDeleteCustom(id); return; }
+    if (action === 'tsb-edit' && id) { tsbOpenEditModal(id); return; }
+    if (action === 'tsb-remove-step' && id != null) { tsbRemoveSequenceStep(Number(id)); return; }
+    if (action === 'tsb-move-step' && id != null) { tsbMoveSequenceStep(Number(id),Number(value)); return; }
     if (action === 'cal-prev') {
       loadInsightsModule().then((m) => {
         m.stepCalendarMonth(-1);
