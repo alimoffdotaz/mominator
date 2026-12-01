@@ -159,6 +159,7 @@
   <!-- Counter card -->
   <div class="tsb-counter-card" id="tsb-counter-card" style="margin-bottom:20px">
     <div class="tsb-current-zikr" id="tsb-current-ar">سُبْحَانَ اللَّهِ</div>
+    <div class="tsb-current-translit" id="tsb-current-translit"></div>
     <div class="tsb-current-name" id="tsb-current-name">Субханаллах — Пречист Аллах</div>
 
     <!-- Count display with SVG ring -->
@@ -225,6 +226,7 @@
   <div class="mbody">
     <div class="fg"><label class="fl">Название</label><input class="fi" id="tsb-f-name" placeholder="Например: ЛяилляхаИллаллах"></div>
     <div class="fg"><label class="fl">Арабский текст</label><input class="fi" id="tsb-f-ar" placeholder="لَا إِلَٰهَ إِلَّا اللَّهُ" style="direction:rtl;font-family:'Amiri',serif;font-size:18px"></div>
+    <div class="fg"><label class="fl">Транслитерация латиницей</label><input class="fi" id="tsb-f-translit" placeholder="Заполнится автоматически; можно исправить"></div>
     <div class="fg"><label class="fl">Перевод / Значение</label><input class="fi" id="tsb-f-meaning" placeholder="Нет бога, кроме Аллаха"></div>
     <div class="fg"><label class="fl">Цель (количество)</label>
       <select class="fi" id="tsb-f-target">
@@ -286,8 +288,8 @@
     <!-- Degree display -->
     <div id="qibla-deg" style="font-family:'Amiri',serif;font-size:52px;font-weight:700;color:var(--accent-d);line-height:1;margin-bottom:8px">—°</div>
     <div id="qibla-dir" style="font-size:16px;font-weight:600;color:var(--text3);margin-bottom:6px">Нажмите кнопку ниже</div>
-    <div id="qibla-desc" style="font-size:13px;color:var(--text3);line-height:1.6;margin-bottom:20px">Будет рассчитано по вашему местоположению.<br>Зелёная стрелка указывает на Каабу.</div>
-    <button class="qi-btn" id="qibla-calc-btn" style="font-size:14px;padding:10px 20px;border-radius:10px">📍 Определить Киблу</button>
+    <div id="qibla-desc" style="font-size:13px;color:var(--text3);line-height:1.6;margin-bottom:20px">Будет рассчитано по вашему местоположению. Разрешите датчик компаса, чтобы стрелка поворачивалась вместе с телефоном.</div>
+    <button class="qi-btn" id="qibla-calc-btn" style="font-size:14px;padding:10px 20px;border-radius:10px">📍 Найти Киблу и включить компас</button>
   </div>
 
   <!-- Info cards -->
@@ -416,6 +418,7 @@
         <div class="fg"><label class="fl">Арабское</label><input class="fi" id="f-arabic" style="direction:rtl;font-family:'Amiri',serif;font-size:16px" placeholder="دعاء العهد"></div>
         <div class="fg"><label class="fl">Краткое описание</label><input class="fi" id="f-short" placeholder="Для чего этот ритуал…"></div>
       </div>
+      <div class="fg"><label class="fl">Транслитерация латиницей</label><input class="fi" id="f-translit" placeholder="Автоматически по арабскому тексту; можно исправить вручную"></div>
       <div class="fg"><label class="fl">Ният / Источник / Хадис</label><textarea class="fi" id="f-desc" placeholder="Намерение, условия, ссылка на источник…"></textarea></div>
     </div>
 

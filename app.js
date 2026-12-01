@@ -7,6 +7,7 @@ import { calcPrayers, distanceToKaabaKm, qiblaB } from './src/prayer-calculation
 import { DATA_VERSION, STORAGE_KEYS, storageGet, storageRemove, storageSet } from './src/storage.js';
 import { createTaskModalModule } from './src/task-modal.js';
 import { createTasbihModule } from './src/tasbih.js';
+import { transliterateArabic, transliterationFor } from './src/transliteration.js';
 
 // ═══════════════════════════════════════════════════
 // DATA
@@ -349,9 +350,49 @@ function renderPrayerUI(p){
 // ── QIBLA ──
 const GEO_OPTS = { enableHighAccuracy: false, maximumAge: 300000, timeout: 25000 };
 
+let qiblaBearing = null;
+let compassHeading = null;
+let compassListening = false;
+
+function updateQiblaNeedle(){
+  if(qiblaBearing===null)return;
+  const relative=(qiblaBearing-(compassHeading??0)+360)%360;
+  const needle=document.getElementById('qibla-needle');
+  if(needle)needle.style.transform=`rotate(${relative}deg)`;
+  if(compassHeading!==null){
+    document.getElementById('qibla-desc').textContent='Динамический компас включён. Поворачивайте телефон, пока зелёная стрелка не укажет вверх.';
+  }
+}
+
+function handleDeviceOrientation(event,forceAbsolute=false){
+  let heading=Number.isFinite(event.webkitCompassHeading)?event.webkitCompassHeading:null;
+  if(heading===null&&(forceAbsolute||event.absolute)&&Number.isFinite(event.alpha))heading=(360-event.alpha)%360;
+  if(heading===null)return;
+  compassHeading=(heading+360)%360;
+  updateQiblaNeedle();
+}
+
+async function startQiblaCompass(){
+  if(!('DeviceOrientationEvent' in window))throw new Error('compass_unavailable');
+  if(typeof DeviceOrientationEvent.requestPermission==='function'){
+    const permission=await DeviceOrientationEvent.requestPermission();
+    if(permission!=='granted')throw new Error('compass_permission_denied');
+  }
+  if(!compassListening){
+    window.addEventListener('deviceorientation',handleDeviceOrientation,true);
+    window.addEventListener('deviceorientationabsolute',(event)=>handleDeviceOrientation(event,true),true);
+    compassListening=true;
+  }
+}
+
 function calcQibla(){
   const btn = document.getElementById('qibla-calc-btn');
   if (btn) btn.textContent = '📍 Определяем…';
+  startQiblaCompass().catch((error)=>{
+    console.warn('[qibla] compass unavailable',error);
+    const desc=document.getElementById('qibla-desc');
+    if(desc)desc.textContent='Датчик компаса недоступен или разрешение не выдано. Можно ориентироваться по направлению от севера.';
+  });
   if(!navigator.geolocation){
     document.getElementById('qibla-desc').textContent='Геолокация недоступна в браузере';
     if (btn) btn.textContent='📍 Определить Киблу';
@@ -361,15 +402,14 @@ function calcQibla(){
     (pos)=>{
       try {
         const { latitude: lat, longitude: lng } = pos.coords;
-        const b = qiblaB(lat, lng);
+        qiblaBearing = qiblaB(lat, lng);
         const dirs = ['С','СВ','В','ЮВ','Ю','ЮЗ','З','СЗ'];
-        const dirLabel = dirs[Math.round(b / 45) % 8];
+        const dirLabel = dirs[Math.round(qiblaBearing / 45) % 8];
         const dist = distanceToKaabaKm(lat, lng);
-
-        document.getElementById('qibla-needle').style.transform=`rotate(${b}deg)`;
-        document.getElementById('qibla-deg').textContent=b.toFixed(1)+'°';
+        updateQiblaNeedle();
+        document.getElementById('qibla-deg').textContent=qiblaBearing.toFixed(1)+'°';
         document.getElementById('qibla-dir').textContent=`Направление: ${dirLabel} от севера`;
-        document.getElementById('qibla-desc').textContent=`Зелёная стрелка указывает на Каабу. Повернитесь лицом в это направление.`;
+        if(compassHeading===null)document.getElementById('qibla-desc').textContent='Направление рассчитано от севера. Разрешите доступ к датчику телефона для динамической стрелки.';
         document.getElementById('qibla-dist').textContent=dist.toLocaleString();
         if (btn) btn.textContent='🔄 Обновить';
       } catch (e) {
@@ -492,6 +532,7 @@ function cardHTML(t,sk){
       <div style="width:24px;height:24px;border-radius:50%;background:rgba(192,57,43,.12);border:2px solid rgba(192,57,43,.3);flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;font-size:13px">🕌</div>
       <div class="tc-body">
         <div class="tc-name">${t.name}${t.arabic?`<span class="tc-ar">${t.arabic}</span>`:''}</div>
+        ${(t.arabic||t.transliteration)?`<div class="tc-translit">${transliterationFor(t.arabic,t.transliteration)}</div>`:''}
         <div class="tc-tags">
           <span class="tag tg-fard" style="background:rgba(192,57,43,.15)">Ваджиб</span>
           ${timeBadge}
@@ -512,6 +553,7 @@ function cardHTML(t,sk){
     <div class="tc-check">${done?'✓':''}</div>
     <div class="tc-body">
       <div class="tc-name">${t.name}${t.arabic?`<span class="tc-ar">${t.arabic}</span>`:''}</div>
+      ${(t.arabic||t.transliteration)?`<div class="tc-translit">${transliterationFor(t.arabic,t.transliteration)}</div>`:''}
       <div class="tc-tags">
         <span class="tag ${PRIO_TAG[t.priority]||''}">${PRIO_LABEL[t.priority]||''}</span>
         ${tp?`<span class="tag tg-type">${tp.icon} ${tp.label}</span>`:''}
@@ -551,6 +593,7 @@ function renderStreaks(){
         <div>
           <div class="sh-name">${t.name}${tp?` <span class="tag tg-type" style="font-size:11px">${tp.icon} ${tp.label}</span>`:''}</div>
           <div class="sh-ar">${t.arabic||''}</div>
+          ${(t.arabic||t.transliteration)?`<div class="tc-translit">${transliterationFor(t.arabic,t.transliteration)}</div>`:''}
           ${t.short?`<div style="font-size:12px;color:var(--text3);margin-top:4px">${t.short}</div>`:''}
         </div>
         <div class="sh-check ${doneTd?'done':''}">${doneTd?'✓':''}</div>
@@ -615,7 +658,7 @@ function renderCatalog(){
     if(fState.type&&t.type!==fState.type)return false;
     if(fState.purpose&&!(t.purposes||[]).includes(fState.purpose))return false;
     if(fState.prio&&t.priority!==fState.prio)return false;
-    if(q){const match=t.name.toLowerCase().includes(q)||(t.arabic||'').includes(q)||(t.short||'').toLowerCase().includes(q)||(t.purposes||[]).some(pk=>PURPOSES_UNIQUE.find(p=>p.k===pk)?.label.toLowerCase().includes(q))||(TYPES[t.type]?.label||'').toLowerCase().includes(q);if(!match)return false}
+    if(q){const match=t.name.toLowerCase().includes(q)||(t.arabic||'').includes(q)||(t.transliteration||transliterateArabic(t.arabic||'')).toLowerCase().includes(q)||(t.short||'').toLowerCase().includes(q)||(t.purposes||[]).some(pk=>PURPOSES_UNIQUE.find(p=>p.k===pk)?.label.toLowerCase().includes(q))||(TYPES[t.type]?.label||'').toLowerCase().includes(q);if(!match)return false}
     return true;
   }).sort((a,b)=>({fard:0,sunnah:1,mustahabb:2}[a.priority]||3)-({fard:0,sunnah:1,mustahabb:2}[b.priority]||3));
 
@@ -629,6 +672,7 @@ function renderCatalog(){
     return`<div class="tcard pr-${t.priority}" style="cursor:default">
       <div class="tc-body">
         <div class="tc-name">${t.name}${t.arabic?`<span class="tc-ar">${t.arabic}</span>`:''}</div>
+        ${(t.arabic||t.transliteration)?`<div class="tc-translit">${transliterationFor(t.arabic,t.transliteration)}</div>`:''}
         <div class="tc-tags">
           <span class="tag ${PRIO_TAG[t.priority]||''}">${PRIO_LABEL[t.priority]||''}</span>
           ${tp?`<span class="tag tg-type">${tp.icon} ${tp.label}</span>`:''}
@@ -692,7 +736,8 @@ function closeModal(){document.getElementById('modal').classList.remove('open')}
 function closeOut(e){if(e.target===document.getElementById('modal'))closeModal()}
 
 function resetForm(){
-  ['f-name','f-arabic','f-short','f-dayspec','f-ts','f-te','f-ds','f-de','f-desc'].forEach(id=>{const e=document.getElementById(id);if(e)e.value=''});
+  document.getElementById('f-translit').dataset.manual='';
+  ['f-name','f-arabic','f-translit','f-short','f-dayspec','f-ts','f-te','f-ds','f-de','f-desc'].forEach(id=>{const e=document.getElementById(id);if(e)e.value=''});
   document.getElementById('f-type').value='dua';
   document.getElementById('f-form').value='recitation';
   document.getElementById('f-freq').value='daily';
@@ -723,7 +768,7 @@ function editTask(id){
   document.getElementById('modal-title').textContent='Редактировать';
   buildPurposeGrid();resetForm();
   const set=(i,v)=>{const e=document.getElementById(i);if(e)e.value=v||''};
-  set('f-name',t.name);set('f-arabic',t.arabic);set('f-short',t.short);
+  set('f-name',t.name);set('f-arabic',t.arabic);set('f-translit',transliterationFor(t.arabic,t.transliteration));set('f-short',t.short);
   set('f-type',t.type);set('f-form',t.form);
   set('f-freq',t.freq);set('f-anchor',t.anchor);set('f-dayspec',t.dayspec);
   set('f-ts',t.ts);set('f-te',t.te);set('f-ds',t.ds);set('f-de',t.de);
@@ -743,7 +788,8 @@ function saveTask(){
   const freq=document.getElementById('f-freq').value;
   const prev=editingId?tasks.find(t=>t.id===editingId)?.streak:null;
   const streak=freq==='streak'?{total:+document.getElementById('f-sn').value||40,start:document.getElementById('f-ss').value||ds(),doneDates:prev?.doneDates||[]}:null;
-  const task={id:editingId||Date.now(),name,arabic:document.getElementById('f-arabic').value.trim(),short:document.getElementById('f-short').value.trim(),type:document.getElementById('f-type').value,form:document.getElementById('f-form').value,purposes:getSelPurposes(),priority:selPrioVal,freq,anchor:document.getElementById('f-anchor').value,dayspec:document.getElementById('f-dayspec').value.trim(),ts:document.getElementById('f-ts').value,te:document.getElementById('f-te').value,ds:document.getElementById('f-ds').value,de:document.getElementById('f-de').value,desc:document.getElementById('f-desc').value.trim(),remind:+document.getElementById('f-remind').value||0,streak,showToday:document.getElementById('f-show-today').checked};
+  const arabic=document.getElementById('f-arabic').value.trim();
+  const task={id:editingId||Date.now(),name,arabic,transliteration:document.getElementById('f-translit').value.trim()||transliterateArabic(arabic),short:document.getElementById('f-short').value.trim(),type:document.getElementById('f-type').value,form:document.getElementById('f-form').value,purposes:getSelPurposes(),priority:selPrioVal,freq,anchor:document.getElementById('f-anchor').value,dayspec:document.getElementById('f-dayspec').value.trim(),ts:document.getElementById('f-ts').value,te:document.getElementById('f-te').value,ds:document.getElementById('f-ds').value,de:document.getElementById('f-de').value,desc:document.getElementById('f-desc').value.trim(),remind:+document.getElementById('f-remind').value||0,streak,showToday:document.getElementById('f-show-today').checked};
   if(editingId){const i=tasks.findIndex(t=>t.id===editingId);if(i>=0)tasks[i]=task}else tasks.push(task);
   saveAll();renderAll();closeModal();
 }
@@ -849,7 +895,7 @@ function tsbCompleteCycle(z){
   if(btn){ btn.classList.add('complete'); setTimeout(()=>btn.classList.remove('complete'), 600); }
   if(navigator.vibrate) navigator.vibrate([40, 30, 40]);
   // Save to history
-  tsbState.history.unshift({ id:z.id, ar:z.ar, name:z.name, cycles:tsbState.cycles, ts: new Date().toISOString() });
+  tsbState.history.unshift({ id:z.id, ar:z.ar, transliteration:z.transliteration||transliterateArabic(z.ar), name:z.name, cycles:tsbState.cycles, ts: new Date().toISOString() });
   if(tsbState.history.length > 50) tsbState.history = tsbState.history.slice(0, 50);
 }
 
@@ -858,7 +904,7 @@ function tsbReset(){
   // Save current session to history before reset
   const z = tsbActive();
   if(tsbState.count > 0 || tsbState.cycles > 0){
-    tsbState.history.unshift({ id:z.id, ar:z.ar, name:z.name, count:tsbState.count, cycles:tsbState.cycles, ts: new Date().toISOString() });
+    tsbState.history.unshift({ id:z.id, ar:z.ar, transliteration:z.transliteration||transliterateArabic(z.ar), name:z.name, count:tsbState.count, cycles:tsbState.cycles, ts: new Date().toISOString() });
     if(tsbState.history.length > 50) tsbState.history = tsbState.history.slice(0, 50);
   }
   tsbState.count = 0;
@@ -878,7 +924,7 @@ function tsbSelect(id){
   // Save current to history
   const z = tsbActive();
   if(tsbState.count > 0 || tsbState.cycles > 0){
-    tsbState.history.unshift({ id:z.id, ar:z.ar, name:z.name, count:tsbState.count, cycles:tsbState.cycles, ts: new Date().toISOString() });
+    tsbState.history.unshift({ id:z.id, ar:z.ar, transliteration:z.transliteration||transliterateArabic(z.ar), name:z.name, count:tsbState.count, cycles:tsbState.cycles, ts: new Date().toISOString() });
   }
   tsbState.activeId = id;
   tsbState.count = 0;
@@ -902,6 +948,8 @@ function tsbRenderCounter(){
   if(el_ti) el_ti.textContent = z.target;
   if(el_cycles) el_cycles.textContent = tsbState.cycles;
   if(el_ar) el_ar.textContent = z.ar;
+  const el_translit=document.getElementById('tsb-current-translit');
+  if(el_translit)el_translit.textContent=transliterationFor(z.ar,z.transliteration);
   if(el_name) el_name.textContent = z.name + (z.meaning ? ' — ' + z.meaning : '');
 
   // Ring progress
@@ -934,6 +982,7 @@ function tsbRenderZikrList(){
         </div>
       </div>
       <div class="tzi-ar">${z.ar}</div>
+      <div class="tzi-translit">${transliterationFor(z.ar,z.transliteration)}</div>
       ${z.meaning ? `<div class="tzi-meaning">${z.meaning}</div>` : ''}
     </div>`).join('');
 }
@@ -952,6 +1001,7 @@ function tsbRenderHistory(){
       <div style="flex:1;min-width:0">
         <div class="tsr-zikr">${h.name}</div>
         <div class="tsr-zikr-ar">${h.ar}</div>
+        <div class="tzi-translit">${transliterationFor(h.ar,h.transliteration)}</div>
       </div>
       <div style="text-align:right;flex-shrink:0">
         <div class="tsr-count">${totalCount > 0 ? totalCount : (h.cycles||0)+'×'}</div>
@@ -974,14 +1024,16 @@ function tsbSaveCustom(){
   const name = document.getElementById('tsb-f-name').value.trim();
   const ar = document.getElementById('tsb-f-ar').value.trim();
   const meaning = document.getElementById('tsb-f-meaning').value.trim();
+  const transliteration=document.getElementById('tsb-f-translit').value.trim()||transliterateArabic(ar);
   const target = parseInt(document.getElementById('tsb-f-target').value) || 33;
   if(!name){ document.getElementById('tsb-f-name').focus(); return; }
   const id = 'custom_' + Date.now();
   if(!tsbState.customZikrs) tsbState.customZikrs = [];
-  tsbState.customZikrs.push({id, ar, name, meaning, target, preset:false});
+  tsbState.customZikrs.push({id, ar, transliteration, name, meaning, target, preset:false});
   tsbSave();
   tsbCloseModal();
-  ['tsb-f-name','tsb-f-ar','tsb-f-meaning'].forEach(i=>document.getElementById(i).value='');
+  ['tsb-f-name','tsb-f-ar','tsb-f-translit','tsb-f-meaning'].forEach(i=>document.getElementById(i).value='');
+  document.getElementById('tsb-f-translit').dataset.manual='';
   tsbRenderZikrList();
 }
 
@@ -1117,6 +1169,13 @@ function hideSyncBanner(wrap, msg, color){
   setTimeout(()=>{ wrap.firstChild.style.opacity='0'; setTimeout(()=>wrap.remove(),400); }, 2000);
 }
 
+function bindTransliteration(arabicId, latinId){
+  const arabic=document.getElementById(arabicId), latin=document.getElementById(latinId);
+  if(!arabic||!latin)return;
+  arabic.addEventListener('input',()=>{if(!latin.dataset.manual)latin.value=transliterateArabic(arabic.value)});
+  latin.addEventListener('input',()=>{latin.dataset.manual=latin.value.trim()?'true':''});
+}
+
 function bindStaticEvents(){
   document.getElementById('tab-signin')?.addEventListener('click',()=>switchAuthTab('signin'));
   document.getElementById('tab-signup')?.addEventListener('click',()=>switchAuthTab('signup'));
@@ -1145,6 +1204,8 @@ function bindStaticEvents(){
   document.getElementById('tsb-modal')?.addEventListener('click',(event)=>{ if(event.target===event.currentTarget) tsbCloseModal(); });
 
   document.getElementById('qibla-calc-btn')?.addEventListener('click',calcQibla);
+  bindTransliteration('f-arabic','f-translit');
+  bindTransliteration('tsb-f-ar','tsb-f-translit');
   document.getElementById('search-inp')?.addEventListener('input',onSearch);
   document.getElementById('search-clear')?.addEventListener('click',clearSearch);
   document.getElementById('filter-toggle-btn')?.addEventListener('click',toggleFilterPanel);
