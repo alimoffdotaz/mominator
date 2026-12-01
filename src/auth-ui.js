@@ -74,9 +74,21 @@ export function createAuthUI({ authSignUp, authSignIn, recoverPassword, saveSess
       }
 
       saveSession(data);
-      await onSignedIn();
-    } catch {
-      setAuthError('Ошибка соединения. Проверьте интернет.');
+      try {
+        await onSignedIn();
+      } catch (e) {
+        console.error('[auth] onSignedIn', e);
+        setAuthError('Вход выполнен, но не удалось открыть приложение. Обновите страницу.');
+        btn.disabled = false;
+        btn.textContent = 'Войти';
+      }
+      return;
+    } catch (e) {
+      const msg =
+        e?.message === 'auth_network'
+          ? 'Сервер входа недоступен (Supabase). Данные только на этом устройстве — нажмите «Продолжить без аккаунта».'
+          : 'Ошибка соединения. Проверьте интернет.';
+      setAuthError(msg);
       btn.disabled = false;
       btn.textContent = authMode === 'signin' ? 'Войти' : 'Создать аккаунт';
     }

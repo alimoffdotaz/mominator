@@ -23,12 +23,25 @@ const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJ
 let currentUser = null; // { id, email, access_token }
 
 async function sbAuth(endpoint, body){
-  const r = await fetch(`${SB_URL}/auth/v1/${endpoint}`, {
-    method: 'POST',
-    headers: { 'apikey': SB_KEY, 'Content-Type': 'application/json' },
-    body: JSON.stringify(body)
-  });
-  return r.json();
+  let r;
+  try{
+    r = await fetch(`${SB_URL}/auth/v1/${endpoint}`, {
+      method: 'POST',
+      headers: { 'apikey': SB_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+  }catch(e){
+    const err = new Error('auth_network');
+    err.cause = e;
+    throw err;
+  }
+  let data;
+  try{
+    data = await r.json();
+  }catch{
+    data = {};
+  }
+  return data;
 }
 
 async function authSignUp(email, password){
@@ -40,7 +53,11 @@ async function authSignIn(email, password){
 }
 
 async function authSignOut(){
-  if(!currentUser) return;
+  storageRemove(STORAGE_KEYS.localOnly);
+  if(!currentUser){
+    showAuthScreen();
+    return;
+  }
   await fetch(`${SB_URL}/auth/v1/logout`, {
     method: 'POST',
     headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + currentUser.access_token }
@@ -62,6 +79,7 @@ async function authRefresh(refresh_token){
 }
 
 function saveSession(data){
+  storageRemove(STORAGE_KEYS.localOnly);
   const session = {
     access_token:  data.access_token,
     refresh_token: data.refresh_token,
@@ -1050,13 +1068,19 @@ function showApp(){
   }
 }
 
+async function enterLocalApp(){
+  currentUser = null;
+  storageSet(STORAGE_KEYS.localOnly, true);
+  await onSignedIn();
+}
+
 async function onSignedIn(){
   showApp();
   buildPurposeGrid();
   if(typeof Notification!=='undefined'&&Notification.permission==='default') document.getElementById('notif-bar').style.display='';
   loadDefaultPrayers();
   renderAll();
-  await cloudSync();
+  if(currentUser) await cloudSync();
   if(navigator.geolocation) navigator.geolocation.getCurrentPosition(pos=>{
     const{latitude:lat,longitude:lng}=pos.coords;
     settings.location={lat,lng};
@@ -1108,6 +1132,7 @@ function bindStaticEvents(){
   document.getElementById('tab-signin')?.addEventListener('click',()=>switchAuthTab('signin'));
   document.getElementById('tab-signup')?.addEventListener('click',()=>switchAuthTab('signup'));
   document.getElementById('auth-submit-btn')?.addEventListener('click',authSubmit);
+  document.getElementById('auth-local-btn')?.addEventListener('click',()=>{ void enterLocalApp(); });
   document.getElementById('auth-forgot-link')?.addEventListener('click',authForgotPassword);
   document.getElementById('auth-password')?.addEventListener('keydown',(event)=>{ if(event.key==='Enter') authSubmit(); });
 
@@ -1225,6 +1250,10 @@ function bindStaticEvents(){
 // ── Init ───────────────────────────────────────────
 (async()=>{
   bindStaticEvents();
+  if(storageGet(STORAGE_KEYS.localOnly, false)){
+    await onSignedIn();
+    return;
+  }
   // Try restore session from localStorage
   const savedObj = storageGet(STORAGE_KEYS.session, null);
   if(savedObj){
