@@ -304,7 +304,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .fi::placeholder{color:var(--text4)}
 select.fi{cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='7' fill='none'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236b7c72' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:36px}
 select.fi option{background:var(--surface)}
-textarea.fi{resize:vertical;min-height:70px;line-height:1.5}
+textarea.fi{display:block;resize:vertical;min-height:112px;max-height:min(55vh,360px);line-height:1.55;overflow-y:hidden}
 
 /* Priority selector */
 .prio-row{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
@@ -450,6 +450,8 @@ textarea.fi{resize:vertical;min-height:70px;line-height:1.5}
   .page{padding:16px 14px calc(90px + env(safe-area-inset-bottom,0px))}
   #app-body{overflow-x:clip}
   .search-box input,.fi,.pg-inp,.auth-field input{font-size:16px}
+  .frow,.frow3{grid-template-columns:minmax(0,1fr);gap:0}
+  textarea.fi{max-height:min(55vh,420px)}
   .cal-wrap{padding:12px 10px 10px}
   .cal-nav-btn{width:36px;height:36px;font-size:20px}
   .cal-month-label{font-size:14px}

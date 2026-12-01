@@ -738,6 +738,7 @@ function closeOut(e){if(e.target===document.getElementById('modal'))closeModal()
 function resetForm(){
   document.getElementById('f-translit').dataset.manual='';
   ['f-name','f-arabic','f-translit','f-short','f-dayspec','f-ts','f-te','f-ds','f-de','f-desc'].forEach(id=>{const e=document.getElementById(id);if(e)e.value=''});
+  autoGrowTextareas();
   document.getElementById('f-type').value='dua';
   document.getElementById('f-form').value='recitation';
   document.getElementById('f-freq').value='daily';
@@ -779,6 +780,7 @@ function editTask(id){
   document.querySelectorAll('.po').forEach(el=>el.classList.toggle('sel',el.dataset.v===selPrioVal));
   (t.purposes||[]).forEach(pk=>{const el=document.querySelector(`.purpose-opt[data-k="${pk}"]`);if(el)el.classList.add('sel')});
   onFreqChange();onAnchorChange();
+  autoGrowTextareas();
   document.getElementById('modal').classList.add('open');
 }
 
@@ -1034,6 +1036,7 @@ function tsbSaveCustom(){
   tsbCloseModal();
   ['tsb-f-name','tsb-f-ar','tsb-f-translit','tsb-f-meaning'].forEach(i=>document.getElementById(i).value='');
   document.getElementById('tsb-f-translit').dataset.manual='';
+  autoGrowTextareas();
   tsbRenderZikrList();
 }
 
@@ -1176,6 +1179,15 @@ function bindTransliteration(arabicId, latinId){
   latin.addEventListener('input',()=>{latin.dataset.manual=latin.value.trim()?'true':''});
 }
 
+function autoGrowTextarea(el){
+  if(!el||!el.matches('textarea[data-autogrow]'))return;
+  el.style.height='auto';
+  const maxHeight=parseFloat(getComputedStyle(el).maxHeight)||360;
+  el.style.height=Math.min(el.scrollHeight,maxHeight)+'px';
+  el.style.overflowY=el.scrollHeight>maxHeight?'auto':'hidden';
+}
+function autoGrowTextareas(){document.querySelectorAll('textarea[data-autogrow]').forEach(autoGrowTextarea)}
+
 function bindStaticEvents(){
   document.getElementById('tab-signin')?.addEventListener('click',()=>switchAuthTab('signin'));
   document.getElementById('tab-signup')?.addEventListener('click',()=>switchAuthTab('signup'));
@@ -1206,6 +1218,8 @@ function bindStaticEvents(){
   document.getElementById('qibla-calc-btn')?.addEventListener('click',calcQibla);
   bindTransliteration('f-arabic','f-translit');
   bindTransliteration('tsb-f-ar','tsb-f-translit');
+  document.querySelectorAll('textarea[data-autogrow]').forEach((el)=>el.addEventListener('input',()=>autoGrowTextarea(el)));
+  autoGrowTextareas();
   document.getElementById('search-inp')?.addEventListener('input',onSearch);
   document.getElementById('search-clear')?.addEventListener('click',clearSearch);
   document.getElementById('filter-toggle-btn')?.addEventListener('click',toggleFilterPanel);
