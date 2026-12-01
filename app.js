@@ -579,10 +579,11 @@ function miniBar(t){
 function renderStreaks(){
   const st=tasks.filter(t=>t.freq==='streak'&&t.streak);
   const el=document.getElementById('streaks-content');
-  if(!st.length){el.innerHTML='<div class="empty"><span class="ei">🔥</span><p>Нет цепочек.<br>Добавьте ритуал с типом <b>Цепочка N дней</b></p></div>';return}
+  const heading=`<div class="streaks-heading"><div><h1>Цепочки</h1><p>Отмечайте выполнение каждый день и следите за прогрессом.</p></div><button class="streak-add-btn" data-action="add-streak">＋ Новая цепочка</button></div>`;
+  if(!st.length){el.innerHTML=heading+'<div class="empty"><span class="ei">🔥</span><p>Пока нет цепочек.<br>Создайте свою ежедневную цель и отмечайте прогресс.</p></div>';return}
   const td=ds();
-  el.innerHTML=st.map(t=>{
-    const s=t.streak,done=s.doneDates.length,total=s.total,pct=Math.round(done/total*100);
+  el.innerHTML=heading+st.map(t=>{
+    const s=t.streak,done=s.doneDates.length,total=s.total,pct=total?Math.round(done/total*100):0;
     const sorted=[...s.doneDates].sort();let consec=0;
     for(let i=sorted.length-1;i>=0;i--){const e=new Date(s.start);e.setDate(e.getDate()+i);if(sorted[i]===ds(e))consec++;else break}
     const doneTd=isDone(t);
@@ -590,13 +591,13 @@ function renderStreaks(){
     const tp=TYPES[t.type];
     return`<div class="streak-hero" data-action="toggle-task" data-id="${t.id}">
       <div class="sh-top">
-        <div>
+        <div class="sh-main">
           <div class="sh-name">${t.name}${tp?` <span class="tag tg-type" style="font-size:11px">${tp.icon} ${tp.label}</span>`:''}</div>
-          <div class="sh-ar">${t.arabic||''}</div>
+          ${t.arabic?`<div class="sh-ar">${t.arabic}</div>`:''}
           ${(t.arabic||t.transliteration)?`<div class="tc-translit">${transliterationFor(t.arabic,t.transliteration)}</div>`:''}
           ${t.short?`<div style="font-size:12px;color:var(--text3);margin-top:4px">${t.short}</div>`:''}
         </div>
-        <div class="sh-check ${doneTd?'done':''}">${doneTd?'✓':''}</div>
+        <div class="sh-actions"><button class="sh-edit-btn" data-action="edit-task" data-id="${t.id}" aria-label="Редактировать цепочку ${t.name}" title="Редактировать">✏️</button><div class="sh-check ${doneTd?'done':''}">${doneTd?'✓':''}</div></div>
       </div>
       <div class="sh-stats">
         <div class="sh-stat hl"><div class="sh-num">${done}</div><div class="sh-slbl">Выполнено</div></div>
@@ -609,6 +610,15 @@ function renderStreaks(){
       ${t.desc?`<div class="sh-desc">${t.desc}</div>`:''}
     </div>`;
   }).join('');
+}
+
+function openStreakModal(){
+  openModal();
+  document.getElementById('f-freq').value='streak';
+  document.getElementById('f-sn').value='40';
+  document.getElementById('f-ss').value=ds();
+  onFreqChange();
+  document.getElementById('f-name').focus();
 }
 
 // ═══════════════════════════════════════════════════
@@ -1249,6 +1259,7 @@ function bindStaticEvents(){
     lastActionAt = ts;
     lastActionKey = actionKey;
 
+    if (action === 'add-streak') { openStreakModal(); return; }
     if (action === 'today-show-all') { todayShowAll = true; renderToday(); return; }
     if (action === 'today-show-less') { todayShowAll = false; renderToday(); return; }
     if (action === 'edit-task' && id) { editTask(Number(id)); return; }

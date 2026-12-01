@@ -486,3 +486,13 @@ textarea.fi{display:block;resize:vertical;min-height:112px;max-height:min(55vh,3
 .tsb-step-actions button{min-width:34px;height:34px;padding:0 7px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text2);font:600 13px 'Outfit',sans-serif;cursor:pointer}
 .tsb-step-actions button:disabled{opacity:.35;cursor:default}
 .tsb-step-actions .tsb-remove-step{border:0;background:transparent;color:var(--red);padding:0 5px}
+.streaks-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 18px}
+.streaks-heading h1{font-size:22px;line-height:1.2;color:var(--text)}
+.streaks-heading p{font-size:13px;color:var(--text3);margin-top:4px}
+.streak-add-btn{flex-shrink:0;min-height:44px;padding:10px 14px;border:0;border-radius:11px;background:var(--accent);color:#fff;font:600 13px 'Outfit',sans-serif;cursor:pointer;box-shadow:0 3px 10px rgba(45,160,104,.2)}
+.streak-add-btn:hover{background:var(--accent-d)}
+.sh-main{flex:1;min-width:0}
+.sh-actions{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.sh-edit-btn{width:40px;height:40px;border:1px solid var(--border);border-radius:50%;background:var(--surface);font-size:16px;cursor:pointer}
+.sh-edit-btn:hover{border-color:var(--accent);background:var(--accent-l)}
+@media(max-width:520px){.streaks-heading{align-items:flex-start;flex-direction:column}.streak-add-btn{width:100%}.sh-actions{gap:6px}.sh-edit-btn{width:36px;height:36px}}
