@@ -140,12 +140,15 @@ export function createTasbihModule({ initialState, storageSet, storageKey, syncT
     el.innerHTML = all
       .map(
         (z) => `<div class="tsb-zikr-item ${z.id === tsbState.activeId ? 'active-zikr' : ''}" data-action="tsb-select" data-id="${z.id}">
-      <div class="tzi-ar">${z.ar}</div>
-      <div class="tzi-body"><div class="tzi-name">${z.name}</div><div class="tzi-meaning">${z.meaning || ''}</div></div>
-      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0">
-        <div class="tzi-target">×${z.target}</div>
-        ${!z.preset ? `<button class="tsb-ctrl-btn danger" style="width:26px;height:26px;font-size:12px" data-action="tsb-delete-custom" data-id="${z.id}">🗑</button>` : ''}
+      <div class="tzi-head">
+        <div class="tzi-name">${z.name}</div>
+        <div class="tzi-actions">
+          <div class="tzi-target">×${z.target}</div>
+          ${!z.preset ? `<button class="tsb-ctrl-btn danger" style="width:26px;height:26px;font-size:12px" data-action="tsb-delete-custom" data-id="${z.id}">🗑</button>` : ''}
+        </div>
       </div>
+      <div class="tzi-ar">${z.ar}</div>
+      ${z.meaning ? `<div class="tzi-meaning">${z.meaning}</div>` : ''}
     </div>`
       )
       .join('');
