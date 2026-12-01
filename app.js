@@ -53,11 +53,7 @@ async function authSignIn(email, password){
 }
 
 async function authSignOut(){
-  storageRemove(STORAGE_KEYS.localOnly);
-  if(!currentUser){
-    showAuthScreen();
-    return;
-  }
+  if(!currentUser) return;
   await fetch(`${SB_URL}/auth/v1/logout`, {
     method: 'POST',
     headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + currentUser.access_token }
@@ -79,7 +75,6 @@ async function authRefresh(refresh_token){
 }
 
 function saveSession(data){
-  storageRemove(STORAGE_KEYS.localOnly);
   const session = {
     access_token:  data.access_token,
     refresh_token: data.refresh_token,
@@ -1048,19 +1043,6 @@ const switchAuthTab = authUi.switchAuthTab;
 const authSubmit = authUi.authSubmit;
 const authForgotPassword = authUi.authForgotPassword;
 
-function setAuthScreenError(msg){
-  const el = document.getElementById('auth-error');
-  const ok = document.getElementById('auth-success');
-  if(!el) return;
-  if(msg){
-    el.textContent = msg;
-    el.classList.add('show');
-    ok?.classList.remove('show');
-  }else{
-    el.classList.remove('show');
-  }
-}
-
 function showAuthScreen(){
   document.getElementById('auth-screen').style.display = 'flex';
   document.getElementById('main-nav').style.display    = 'none';
@@ -1078,31 +1060,6 @@ function showApp(){
     document.getElementById('nav-avatar').textContent = initial;
     document.getElementById('nav-email').textContent  = currentUser.email||'';
     document.getElementById('nav-user').style.display = 'flex';
-  }
-}
-
-async function enterLocalApp(){
-  const btn = document.getElementById('auth-local-btn');
-  const prevLabel = btn?.textContent;
-  if(btn){
-    btn.disabled = true;
-    btn.textContent = '⏳ Загрузка…';
-  }
-  setAuthScreenError('');
-  try{
-    currentUser = null;
-    storageSet(STORAGE_KEYS.localOnly, true);
-    await onSignedIn();
-  }catch(e){
-    console.error('[auth] enterLocalApp', e);
-    storageRemove(STORAGE_KEYS.localOnly);
-    showAuthScreen();
-    setAuthScreenError('Не удалось открыть приложение. Обновите страницу или попробуйте снова.');
-  }finally{
-    if(btn){
-      btn.disabled = false;
-      btn.textContent = prevLabel || 'Продолжить без аккаунта';
-    }
   }
 }
 
@@ -1164,9 +1121,6 @@ function bindStaticEvents(){
   document.getElementById('tab-signin')?.addEventListener('click',()=>switchAuthTab('signin'));
   document.getElementById('tab-signup')?.addEventListener('click',()=>switchAuthTab('signup'));
   document.getElementById('auth-submit-btn')?.addEventListener('click',authSubmit);
-  document.getElementById('auth-local-btn')?.addEventListener('click',()=>{
-    enterLocalApp().catch((e)=>console.error('[auth] enterLocalApp unhandled', e));
-  });
   document.getElementById('auth-forgot-link')?.addEventListener('click',authForgotPassword);
   document.getElementById('auth-password')?.addEventListener('keydown',(event)=>{ if(event.key==='Enter') authSubmit(); });
 
@@ -1284,17 +1238,7 @@ function bindStaticEvents(){
 // ── Init ───────────────────────────────────────────
 (async()=>{
   bindStaticEvents();
-  if(storageGet(STORAGE_KEYS.localOnly, false)){
-    try{
-      await onSignedIn();
-    }catch(e){
-      console.error('[auth] localOnly restore', e);
-      storageRemove(STORAGE_KEYS.localOnly);
-      showAuthScreen();
-      setAuthScreenError('Не удалось восстановить локальный режим. Войдите снова.');
-    }
-    return;
-  }
+  try{ localStorage.removeItem('mz_local_only'); }catch{}
   // Try restore session from localStorage
   const savedObj = storageGet(STORAGE_KEYS.session, null);
   if(savedObj){

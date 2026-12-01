@@ -86,7 +86,7 @@ export function createAuthUI({ authSignUp, authSignIn, recoverPassword, saveSess
     } catch (e) {
       const msg =
         e?.message === 'auth_network'
-          ? 'Сервер входа недоступен (Supabase). Данные только на этом устройстве — нажмите «Продолжить без аккаунта».'
+          ? 'Сервер входа недоступен. Проверьте проект Supabase и попробуйте позже.'
           : 'Ошибка соединения. Проверьте интернет.';
       setAuthError(msg);
       btn.disabled = false;

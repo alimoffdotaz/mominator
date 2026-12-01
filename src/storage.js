@@ -4,7 +4,6 @@ export const STORAGE_KEYS = {
   settings: 'mz5b_cfg',
   tasbih: 'mz5_tasbih',
   session: 'mz_session',
-  localOnly: 'mz_local_only',
   dataVersion: 'mz_data_version'
 };
 

@@ -425,8 +425,6 @@ textarea.fi{resize:vertical;min-height:70px;line-height:1.5}
 .auth-btn:hover{background:var(--accent-d)}
 .auth-btn:active{transform:scale(.98)}
 .auth-btn:disabled{opacity:.6;cursor:not-allowed}
-.auth-btn-ghost{background:transparent;color:var(--text2);box-shadow:none;border:1.5px solid var(--border);margin-top:10px;font-weight:600}
-.auth-btn-ghost:hover{background:var(--n50);color:var(--text);border-color:var(--g200)}
 .auth-error{background:rgba(192,57,43,.1);border:1px solid rgba(192,57,43,.3);border-radius:9px;padding:10px 14px;font-size:13px;color:var(--red);margin-bottom:14px;display:none;line-height:1.5}
 .auth-error.show{display:block}
 .auth-success{background:var(--accent-m);border:1px solid var(--g200);border-radius:9px;padding:10px 14px;font-size:13px;color:var(--accent-d);margin-bottom:14px;display:none;line-height:1.5}
