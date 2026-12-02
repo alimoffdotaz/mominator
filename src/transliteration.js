@@ -9,11 +9,15 @@ const VOWELS = { 'َ': 'a', 'ِ': 'i', 'ُ': 'u', 'ً': 'an', 'ٍ': 'in', 'ٌ': 
 const SUN_LETTERS = /\bal([tdrzsṣḍṭẓn])\1/gi;
 const IGNORED_MARKS = /[\u0652-\u065f\u0640]/;
 
-// Basic readable transliteration; unvowelled Arabic cannot encode every pronunciation.
+// Arabic without short-vowel marks does not contain enough information to infer pronunciation.
 export function transliterateArabic(text = '') {
+  const normalized = String(text).normalize('NFKC');
+  const arabicLetters = (normalized.match(/[\u0621-\u064A\u0671-\u06D3]/g) || []).length;
+  const vowelMarks = (normalized.match(/[\u064B-\u0650\u0670]/g) || []).length;
+  if (arabicLetters && vowelMarks < Math.ceil(arabicLetters * 0.6)) return '';
   const parts = [];
   let lastLetter = -1;
-  for (const ch of String(text).normalize('NFKC')) {
+  for (const ch of normalized) {
     if (VOWELS[ch]) {
       if (ch === 'ٰ' && parts.at(-1) === 'a') parts[parts.length - 1] = 'ā';
       else parts.push(VOWELS[ch]);

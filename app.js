@@ -779,7 +779,7 @@ function editTask(id){
   document.getElementById('modal-title').textContent='Редактировать';
   buildPurposeGrid();resetForm();
   const set=(i,v)=>{const e=document.getElementById(i);if(e)e.value=v||''};
-  set('f-name',t.name);set('f-arabic',t.arabic);set('f-translit',transliterationFor(t.arabic,t.transliteration));set('f-short',t.short);
+  set('f-name',t.name);set('f-arabic',t.arabic);set('f-translit',transliterationFor(t.arabic,t.transliterationSource==='manual'?t.transliteration:''));document.getElementById('f-translit').dataset.manual=t.transliterationSource==='manual'?'true':'';set('f-short',t.short);
   set('f-type',t.type);set('f-form',t.form);
   set('f-freq',t.freq);set('f-anchor',t.anchor);set('f-dayspec',t.dayspec);
   set('f-ts',t.ts);set('f-te',t.te);set('f-ds',t.ds);set('f-de',t.de);
@@ -801,7 +801,7 @@ function saveTask(){
   const prev=editingId?tasks.find(t=>t.id===editingId)?.streak:null;
   const streak=freq==='streak'?{total:+document.getElementById('f-sn').value||40,start:document.getElementById('f-ss').value||ds(),doneDates:prev?.doneDates||[]}:null;
   const arabic=document.getElementById('f-arabic').value.trim();
-  const task={id:editingId||Date.now(),name,arabic,transliteration:document.getElementById('f-translit').value.trim()||transliterateArabic(arabic),short:document.getElementById('f-short').value.trim(),type:document.getElementById('f-type').value,form:document.getElementById('f-form').value,purposes:getSelPurposes(),priority:selPrioVal,freq,anchor:document.getElementById('f-anchor').value,dayspec:document.getElementById('f-dayspec').value.trim(),ts:document.getElementById('f-ts').value,te:document.getElementById('f-te').value,ds:document.getElementById('f-ds').value,de:document.getElementById('f-de').value,desc:document.getElementById('f-desc').value.trim(),remind:+document.getElementById('f-remind').value||0,streak,showToday:document.getElementById('f-show-today').checked};
+  const task={id:editingId||Date.now(),name,arabic,transliteration:document.getElementById('f-translit').value.trim()||transliterateArabic(arabic),transliterationSource:document.getElementById('f-translit').dataset.manual?'manual':'automatic',short:document.getElementById('f-short').value.trim(),type:document.getElementById('f-type').value,form:document.getElementById('f-form').value,purposes:getSelPurposes(),priority:selPrioVal,freq,anchor:document.getElementById('f-anchor').value,dayspec:document.getElementById('f-dayspec').value.trim(),ts:document.getElementById('f-ts').value,te:document.getElementById('f-te').value,ds:document.getElementById('f-ds').value,de:document.getElementById('f-de').value,desc:document.getElementById('f-desc').value.trim(),remind:+document.getElementById('f-remind').value||0,streak,showToday:document.getElementById('f-show-today').checked};
   if(editingId){const i=tasks.findIndex(t=>t.id===editingId);if(i>=0)tasks[i]=task}else tasks.push(task);
   saveAll();renderAll();closeModal();
 }
@@ -985,7 +985,7 @@ function tsbRenderSequenceSteps(steps){
     <div class="tsb-sequence-head"><strong>Шаг ${index+1}</strong><div class="tsb-step-actions"><button type="button" data-action="tsb-move-step" data-id="${index}" data-value="-1" aria-label="Переместить шаг вверх" ${index===0?'disabled':''}>↑</button><button type="button" data-action="tsb-move-step" data-id="${index}" data-value="1" aria-label="Переместить шаг вниз" ${index===steps.length-1?'disabled':''}>↓</button><button type="button" class="tsb-remove-step" data-action="tsb-remove-step" data-id="${index}">Убрать</button></div></div>
     <label class="fl">Фраза шага</label><input class="fi" data-seq-field="label" value="${tsbEsc(step.label||'')}" placeholder="Например: Аллаху Акбар">
     <label class="fl">Арабский текст</label><input class="fi" data-seq-field="ar" value="${tsbEsc(step.ar||'')}" dir="rtl" style="font-family:'Amiri',serif;font-size:18px" placeholder="اختياري">
-    <label class="fl">Транслитерация</label><input class="fi" data-seq-field="transliteration" value="${tsbEsc(step.transliteration||'')}" placeholder="Можно заполнить вручную">
+    <label class="fl">Транслитерация</label><input class="fi" data-seq-field="transliteration" value="${tsbEsc(step.transliteration||'')}" placeholder="Если не заполнилось — впишите произношение вручную">
     <label class="fl">Количество повторений</label><input class="fi" data-seq-field="target" type="number" min="1" step="1" value="${Math.max(1,parseInt(step.target,10)||33)}">
   </section>`).join('');
 }
